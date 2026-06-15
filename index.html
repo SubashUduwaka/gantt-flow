@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Gantt Planner & Scheduler</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+                <div class="logo-text">
+                    <h1>Gantt<span>Flow</span></h1>
+                    <p class="subtitle">Project Timeline Visualizer</p>
+                </div>
+            </div>
+
+            <!-- Controls bar -->
+            <div class="controls-bar">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Search tasks, deliverables...">
+                </div>
+
+                <div class="zoom-controls">
+                    <span class="control-label">Zoom:</span>
+                    <div class="btn-group" id="zoom-group">
+                        <button class="btn btn-sm active" data-zoom="days">Days</button>
+                        <button class="btn btn-sm" data-zoom="weeks">Weeks</button>
+                        <button class="btn btn-sm" data-zoom="months">Months</button>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="btn-add-task">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Add Task
+                    </button>
+                    <button class="btn btn-secondary" id="btn-reset" title="Reset to original schedule from PDF">
+                        Reset Data
+                    </button>
+                    <button class="btn btn-icon" id="theme-toggle" title="Toggle theme">
+                        <!-- Dark theme icon -->
+                        <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Filters bar -->
+        <div class="filters-bar">
+            <div class="filter-group">
+                <span class="control-label">Filter:</span>
+                <div class="tags-container" id="phase-filters">
+                    <button class="tag active" data-phase="all">All Items</button>
+                    <button class="tag" data-phase="1">Phase 1: Sandbox</button>
+                    <button class="tag" data-phase="2">Phase 2: Crawler</button>
+                    <button class="tag" data-phase="3">Phase 3: Schema</button>
+                    <button class="tag" data-phase="4">Phase 4: Fuzzer</button>
+                    <button class="tag" data-phase="5">Phase 5: Evaluation</button>
+                    <button class="tag tag-milestone" data-type="milestones">Milestones Only</button>
+                </div>
+            </div>
+            <div class="project-stats" id="project-stats">
+                <span class="stat-badge"><span class="label">Duration:</span> <strong id="stat-total-days">151 Days</strong></span>
+                <span class="stat-badge"><span class="label">Tasks:</span> <strong id="stat-task-count">19</strong></span>
+                <span class="stat-badge"><span class="label">Milestones:</span> <strong id="stat-milestones-count">5</strong></span>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <main class="gantt-workspace">
+            <div class="gantt-scroll-container">
+                <!-- Gantt Left Side: Task Grid -->
+                <div class="gantt-left-panel">
+                    <div class="gantt-left-header">
+                        <div class="col-id">WBS</div>
+                        <div class="col-name">Task Name</div>
+                        <div class="col-dates">Dates</div>
+                        <div class="col-duration">Duration</div>
+                    </div>
+                    <div class="gantt-left-body" id="tasks-list-container">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Gantt Right Side: Timeline Grid -->
+                <div class="gantt-right-panel" id="gantt-timeline-panel">
+                    <!-- Dates Header -->
+                    <div class="gantt-timeline-header" id="gantt-timeline-header">
+                        <!-- Populated by JS -->
+                    </div>
+                    <!-- Bars Body -->
+                    <div class="gantt-timeline-body" id="gantt-timeline-body">
+                        <!-- SVG Layer for Dependencies -->
+                        <svg class="gantt-svg-layer" id="gantt-svg-connections"></svg>
+                        
+                        <!-- Grid rows populated by JS -->
+                        <div class="gantt-grid-overlay" id="gantt-grid-overlay"></div>
+                        <div class="gantt-rows-container" id="gantt-rows-container"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Side Slide-out Detail Drawer -->
+        <div class="detail-drawer" id="detail-drawer">
+            <div class="drawer-header">
+                <h3>Task Details</h3>
+                <button class="btn-close" id="btn-close-drawer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            
+            <form class="drawer-body" id="task-edit-form">
+                <input type="hidden" id="edit-task-uid">
+                
+                <div class="form-group">
+                    <label for="edit-task-id">WBS ID</label>
+                    <input type="text" id="edit-task-id" required placeholder="e.g. 1.3 or M2">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-task-name">Task Name</label>
+                    <input type="text" id="edit-task-name" required placeholder="Enter task name">
+                </div>
+
+                <div class="form-group-row">
+                    <div class="form-group">
+                        <label for="edit-task-start">Start Date</label>
+                        <input type="date" id="edit-task-start" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-task-end">End Date</label>
+                        <input type="date" id="edit-task-end" required>
+                    </div>
+                </div>
+
+                <div class="form-group-row">
+                    <div class="form-group">
+                        <label for="edit-task-duration">Duration (Days)</label>
+                        <input type="number" id="edit-task-duration" readonly class="readonly-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-task-predecessors">Predecessors</label>
+                        <input type="text" id="edit-task-predecessors" placeholder="e.g. 1.1, 1.2">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-task-type">Task Type</label>
+                    <select id="edit-task-type">
+                        <option value="summary">Summary Phase</option>
+                        <option value="task">Standard Task</option>
+                        <option value="milestone">Milestone</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-task-desc">Task Notes / Deliverables</label>
+                    <textarea id="edit-task-desc" rows="4" placeholder="Enter notes or deliverable description"></textarea>
+                </div>
+
+                <div class="drawer-actions">
+                    <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+                    <button type="button" class="btn btn-danger btn-block" id="btn-delete-task">Delete Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast-notification" class="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
